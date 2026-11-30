@@ -18,12 +18,31 @@
 
 ## 安装（Windows x64 预构建包）
 
-1. 从 [Releases](https://github.com/Shimizu233/dsh-lmechrevo-next/releases) 下载 `win32-x64.zip`、同名 `.sha256` 与 `.json`。
+1. 从 [Releases](https://github.com/Shimizu233/dsh-lmechrevo-next/releases) 下载以下文件：
+
+   ```text
+   dsh-lmechrevo-next-0.2.0-win32-x64.zip
+   dsh-lmechrevo-next-0.2.0-win32-x64.zip.sha256
+   dsh-lmechrevo-next-0.2.0-win32-x64.json
+   ```
+
+   发布新版时，同步更新以上文件名中的版本号。
+
 2. 解压到一个固定目录；目录根部应直接包含 `package.json`、`dist/` 和生产环境 `node_modules/`。
-3. 可用 `Get-FileHash .\dsh-lmechrevo-next-<版本>-win32-x64.zip -Algorithm SHA256` 对照 `.sha256` 校验。
+3. 可用 `Get-FileHash .\dsh-lmechrevo-next-0.2.0-win32-x64.zip -Algorithm SHA256` 对照 `.sha256` 校验。
 4. 执行 `dsh plugin add /绝对路径/dsh-lmechrevo-next`，或在插件面板中添加该解压目录。
 
 预构建包已经包含编译产物与运行时依赖，**不需要执行 npm install、npm ci 或构建命令**。其它系统请使用下面的源码构建方式。
+
+## 让 AI 帮你安装
+
+把下面提示词发给能够操作你电脑和 DSH 的 AI Agent：
+
+```text
+从 https://github.com/Shimizu233/dsh-lmechrevo-next/releases 下载最新的 Windows x64 ZIP 和同名 .sha256，校验后解压到 ~/dsh-plugins/dsh-lmechrevo-next/。
+用 DSH 官方插件管理安装并启用该目录；如果有 plugin_manager，就 install_bundle(<绝对路径>)，再按 list_plugins 返回的 entryId 启用。
+最后访问 /lmechrevo/status，确认 HTTP 200，并告诉我安装版本、connected 状态和结果。无需 npm/build。
+```
 
 ## 安装（源码 / 本机开发目录）
 
@@ -42,21 +61,6 @@ dsh plugin add /绝对路径/dsh-lmechrevo-next
 2. 在同一文件的 `dsh.profile.bundles` 数组末尾追加 `"dsh-lmechrevo-next"`。
 
 随后重启 DSH，或在插件面板里「停用 → 启用」一次。
-
-## 装载到另一台机器
-
-前提：那台机器同样是机械革命笔记本，且原厂控制中心能正常切换模式。
-
-1. **拷贝代码**：把本仓库整个目录拷到目标机（例如 `D:\plugins\dsh-lmechrevo-next`），不要带 `node_modules`。
-2. **安装并构建**：在该目录执行 `npm ci && npm run build`；运行时只需要 `mqtt`，构建工具仅用于生成 `dist/`。
-3. **确认原厂服务在跑**：任务管理器里能看到 `GCUBridge.exe`、`GCUService.exe`；否则先打开一次控制中心。
-4. **自检**（可选但推荐）：`npm test` 全绿、`npm run doctor` 通过。
-5. **接入 DSH**：按上面「安装」里的两种方式之一，把 `link:` 指向**目标机上的实际路径**（不要照抄本机的 `C:\Users\...`）。
-6. **重启 DSH**，然后在会话头部确认：
-   - 四个档位按钮出现；
-   - 当前档位带「预设」前缀且高亮；
-   - 点一次目标档，状态会先变「切换中」，回读确认后高亮才移动。
-7. **键盘灯**：点 `L` 应能点亮/熄灭；若按钮是灰的，说明原厂服务没连上（`/lmechrevo/status` 里 `connected=false`）。
 
 ## 行为与边界
 
