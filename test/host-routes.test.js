@@ -2,20 +2,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { inject, registerRoutes, requestRejection } from "../index.js";
 
+/** @param {Record<string, string | undefined>} [headers] */
 function fakeRequest(headers = {}) {
   return { headers, method: "GET" };
 }
 
 function fakeContext() {
+  /** @type {import('../types/host-contract.d.ts').WebRoute[]} */
   const routes = [];
   return {
     routes,
     webServer: {
+      /** @param {import('../types/host-contract.d.ts').WebRoute} route */
       register(route) {
         routes.push(route);
         return () => {};
       },
     },
+    /** @param {() => void | (() => void)} callback */
     effect(callback) {
       const disposer = callback();
       return typeof disposer === "function" ? disposer : () => {};

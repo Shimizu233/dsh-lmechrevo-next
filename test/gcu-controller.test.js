@@ -3,7 +3,21 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { GcuController } from "../lib/gcu-controller.js";
 
+/**
+ * @typedef {Object} FakeClientOptions
+ * @property {import('../lib/types.js').UnknownRecord} [keyboardStatus]
+ * @property {boolean} [acceptCommands]
+ * @property {number} [commandDelay]
+ * @property {number} [statusTimeoutMs]
+ */
+
+/** @typedef {{ topic: string, payload: any }} PublishedFrame */
+
 class FakeClient extends EventEmitter {
+  /**
+   * @param {import('../lib/types.js').UnknownRecord} status
+   * @param {FakeClientOptions} [options]
+   */
   constructor(status, options = {}) {
     super();
     this.status = { ...status };
@@ -16,6 +30,7 @@ class FakeClient extends EventEmitter {
       brightNess: "0",
       ACBrightness: "0",
     };
+    /** @type {PublishedFrame[]} */
     this.published = [];
   }
 
@@ -23,10 +38,21 @@ class FakeClient extends EventEmitter {
     this.emit("connect");
   }
 
+  /**
+   * @param {string | string[]} topic
+   * @param {{ qos: 2 }} options
+   * @param {(error?: Error | null) => void} callback
+   */
   subscribe(topic, options, callback) {
     callback(null);
   }
 
+  /**
+   * @param {string} topic
+   * @param {string} text
+   * @param {{ qos: 2, retain: false }} options
+   * @param {(error?: Error | null) => void} callback
+   */
   publish(topic, text, options, callback) {
     const payload = JSON.parse(text);
     this.published.push({ topic, payload });
@@ -35,6 +61,7 @@ class FakeClient extends EventEmitter {
     setTimeout(() => this.respond(payload, topic), delay);
   }
 
+  /** @param {any} payload @param {string} topic */
   respond(payload, topic) {
     const action = payload.Action;
     if (action === "GETSTATUS") {
@@ -68,6 +95,10 @@ class FakeClient extends EventEmitter {
   end() {}
 }
 
+/**
+ * @param {import('../lib/types.js').UnknownRecord} [status]
+ * @param {FakeClientOptions} [options]
+ */
 function fixture(status = { OperatingMode: "1" }, options = {}) {
   const client = new FakeClient(status, options);
   const controller = new GcuController({
@@ -82,6 +113,7 @@ function fixture(status = { OperatingMode: "1" }, options = {}) {
   return { client, controller };
 }
 
+/** @param {FakeClient} client */
 const actions = (client) => client.published.map((item) => item.payload.Action).filter(Boolean);
 
 test("balanced to silent turbo sends main pair followed by one silent command", async () => {
@@ -206,6 +238,7 @@ test("an incomplete fan frame keeps the last known mode and asks for a repair", 
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.ok(actions(client).filter((action) => action === "GETSTATUS").length > before);
   const anomaly = controller.snapshot().lastAnomaly;
+  assert.ok(anomaly);
   assert.equal(anomaly.hasOperatingMode, false);
   assert.equal(anomaly.keptPreviousMode, true);
   assert.equal(anomaly.keyCount, 1);
@@ -218,6 +251,7 @@ test("a null operating mode is treated as anomalous and does not blank the mode"
   client.emit("message", "Fan/Status", Buffer.from(JSON.stringify({ OperatingMode: null, Silent: "1" })));
   assert.equal(controller.snapshot().mode, "balanced");
   const anomaly = controller.snapshot().lastAnomaly;
+  assert.ok(anomaly);
   assert.equal(anomaly.hasOperatingMode, true);
   assert.equal(anomaly.operatingModeValue, null);
   controller.stop();
@@ -230,6 +264,7 @@ test("a flash blinks the keyboard and restores the previous brightness", async (
   );
   await new Promise((resolve) => setTimeout(resolve, 15));
   assert.equal(controller.snapshot().keyboard.brightness, 0);
+  /** @type {string[]} */
   const levels = [];
   const originalPublish = client.publish.bind(client);
   client.publish = (topic, text, options, callback) => {
@@ -252,6 +287,7 @@ test("a flash restores a previously lit keyboard instead of turning it off", asy
   );
   await new Promise((resolve) => setTimeout(resolve, 15));
   assert.equal(controller.snapshot().keyboard.brightness, 4);
+  /** @type {string[]} */
   const levels = [];
   const originalPublish = client.publish.bind(client);
   client.publish = (topic, text, options, callback) => {
@@ -268,6 +304,7 @@ test("a flash records why it happened", async () => {
   const { controller } = fixture({ OperatingMode: "1" });
   controller.noteAttention({ kind: "question", detail: "ask_user_question" }, "session-1");
   const recorded = controller.snapshot().lastAttention;
+  assert.ok(recorded);
   assert.equal(recorded.kind, "question");
   assert.equal(recorded.sessionId, "session-1");
   controller.stop();
@@ -289,6 +326,7 @@ test("teardown during a flash restores full brightness before closing", async ()
     { keyboardStatus: { type: "SingleZone", solution: "EC", SingleZonePowerSupport: true, brightNess: "4", ACBrightness: "4" } },
   );
   await new Promise((resolve) => setTimeout(resolve, 15));
+  /** @type {string[]} */
   const levels = [];
   const originalPublish = client.publish.bind(client);
   client.publish = (topic, text, options, callback) => {

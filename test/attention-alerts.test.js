@@ -3,19 +3,23 @@ import assert from "node:assert/strict";
 import { registerAttentionAlerts } from "../index.js";
 
 function fakeContext() {
+  /** @type {Map<string, Array<(...args: any[]) => void>>} */
   const listeners = new Map();
   return {
     listeners,
+    /** @param {string} name @param {(...args: any[]) => void} fn */
     on(name, fn) {
       const list = listeners.get(name) ?? [];
       list.push(fn);
       listeners.set(name, list);
       return () => {};
     },
+    /** @param {() => void | (() => void)} callback */
     effect(callback) {
       const disposer = callback();
       return typeof disposer === "function" ? disposer : () => {};
     },
+    /** @param {string} name @param {...any} args */
     emit(name, ...args) {
       for (const fn of listeners.get(name) ?? []) fn(...args);
     },
@@ -23,9 +27,11 @@ function fakeContext() {
 }
 
 function stubController() {
+  /** @type {{ attention: import('../lib/types.js').Attention, sessionId: string }[]} */
   const calls = [];
   return {
     calls,
+    /** @param {import('../lib/types.js').Attention} attention @param {string} sessionId */
     noteAttention(attention, sessionId) {
       calls.push({ attention, sessionId });
     },

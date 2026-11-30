@@ -6,6 +6,7 @@ const SLOT = "conversation.session.header.utilities";
 
 test("Chinese labels move the preset prefix with the reported mode", () => {
   const face = loadBundle("client.js");
+  /** @param {string} key */
   const t = (key) => key === "mode.preset" ? "预设" : key;
   const { MODES, modeButtonText } = face.__test;
   assert.deepEqual(MODES.map((item) => modeButtonText(t, item, item.id === "office")), ["预设W", "B", "J", "M"]);
@@ -39,7 +40,9 @@ test("clicking office posts only office and updates the active highlight", async
   const stub = createFetch({
     "/lmechrevo/status": () => ({ body: { ok: true, connected: true, busy: false, mode: current } }),
     "/lmechrevo/mode": ({ requests }) => {
-      const body = JSON.parse(requests.at(-1).body);
+      const request = requests.at(-1);
+      assert.ok(request);
+      const body = JSON.parse(request.body);
       assert.equal(body.mode, "office");
       current = "office";
       return { body: { ok: true, code: "switched", connected: true, busy: false, mode: "office" } };
@@ -145,7 +148,9 @@ test("L toggles only keyboard brightness and keeps the performance highlight", a
   const stub = createFetch({
     "/lmechrevo/status": () => ({ body: { ok: true, connected: true, busy: false, mode: "turbo_silent", keyboard: { supported: true, brightness, maximum: 4 } } }),
     "/lmechrevo/lighting": ({ requests }) => {
-      const body = JSON.parse(requests.at(-1).body);
+      const request = requests.at(-1);
+      assert.ok(request);
+      const body = JSON.parse(request.body);
       brightness = body.enabled ? 4 : 0;
       return { body: { ok: true, code: "keyboard_switched", connected: true, busy: false, mode: "turbo_silent", keyboard: { supported: true, brightness, maximum: 4 } } };
     },

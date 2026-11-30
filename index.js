@@ -69,7 +69,7 @@ function hostnameOf(hostHeader) {
  * Local-only, same-origin fence that needs no host service: the listener is
  * loopback, and a cross-site page cannot forge Host while its Origin differs.
  * Non-browser callers send no Origin, which is still local-only.
- * @param {import('./types/host-contract.d.ts').PluginRequest} req
+ * @param {import('./types/host-contract.d.ts').RequestFenceRequest} req
  */
 export function requestRejection(req) {
   const hostHeader = String(req.headers?.host ?? "").toLowerCase();
@@ -103,8 +103,8 @@ export function apply(ctx, config = {}) {
  * Blink the keyboard when a session needs a human: a pending question, an
  * approval request, or a finished turn (including failures). Subagent sessions
  * are ignored, following the whale pet's rule, because they cannot ask.
- * @param {import('./types/host-contract.d.ts').HostContext} ctx
- * @param {import('./types/host-contract.d.ts').PluginController} controller
+ * @param {import('./types/host-contract.d.ts').AttentionContext} ctx
+ * @param {import('./types/host-contract.d.ts').AttentionController} controller
  * @param {import('./types/host-contract.d.ts').AlertConfig} [config]
  */
 export function registerAttentionAlerts(ctx, controller, config = {}) {
@@ -145,8 +145,8 @@ export function registerAttentionAlerts(ctx, controller, config = {}) {
 /**
  * Register the HTTP surface for one controller. Split out from `apply` so the
  * route contract can be tested without opening a broker connection.
- * @param {import('./types/host-contract.d.ts').HostContext} ctx
- * @param {import('./types/host-contract.d.ts').PluginController} controller
+ * @param {import('./types/host-contract.d.ts').RouteContext} ctx
+ * @param {import('./types/host-contract.d.ts').RouteController} controller
  */
 export function registerRoutes(ctx, controller) {
   /**
