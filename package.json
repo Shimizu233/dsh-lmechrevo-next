@@ -1,6 +1,6 @@
 {
   "name": "dsh-lmechrevo-next",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Mechrevo performance-mode buttons, keyboard lighting toggle, and attention blink for the DSH Web UI.",
