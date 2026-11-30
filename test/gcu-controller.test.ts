@@ -2,23 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { GcuController } from "../lib/gcu-controller.js";
+import type { UnknownRecord } from "../lib/types.js";
 
-/**
- * @typedef {Object} FakeClientOptions
- * @property {import('../lib/types.js').UnknownRecord} [keyboardStatus]
- * @property {boolean} [acceptCommands]
- * @property {number} [commandDelay]
- * @property {number} [statusTimeoutMs]
- */
+interface FakeClientOptions {
+  keyboardStatus?: UnknownRecord;
+  acceptCommands?: boolean;
+  commandDelay?: number;
+  statusTimeoutMs?: number;
+}
 
-/** @typedef {{ topic: string, payload: any }} PublishedFrame */
+interface PublishedFrame {
+  topic: string;
+  payload: any;
+}
 
 class FakeClient extends EventEmitter {
-  /**
-   * @param {import('../lib/types.js').UnknownRecord} status
-   * @param {FakeClientOptions} [options]
-   */
-  constructor(status, options = {}) {
+  status: UnknownRecord;
+  options: FakeClientOptions;
+  keyboardStatus: UnknownRecord;
+  published: PublishedFrame[];
+
+  constructor(status: UnknownRecord, options: FakeClientOptions = {}) {
     super();
     this.status = { ...status };
     this.options = options;
@@ -30,7 +34,6 @@ class FakeClient extends EventEmitter {
       brightNess: "0",
       ACBrightness: "0",
     };
-    /** @type {PublishedFrame[]} */
     this.published = [];
   }
 
@@ -38,22 +41,20 @@ class FakeClient extends EventEmitter {
     this.emit("connect");
   }
 
-  /**
-   * @param {string | string[]} topic
-   * @param {{ qos: 2 }} options
-   * @param {(error?: Error | null) => void} callback
-   */
-  subscribe(topic, options, callback) {
+  subscribe(
+    topic: string | string[],
+    options: { qos: 2 },
+    callback: (error?: Error | null) => void,
+  ) {
     callback(null);
   }
 
-  /**
-   * @param {string} topic
-   * @param {string} text
-   * @param {{ qos: 2, retain: false }} options
-   * @param {(error?: Error | null) => void} callback
-   */
-  publish(topic, text, options, callback) {
+  publish(
+    topic: string,
+    text: string,
+    options: { qos: 2; retain: false },
+    callback: (error?: Error | null) => void,
+  ) {
     const payload = JSON.parse(text);
     this.published.push({ topic, payload });
     callback(null);
@@ -61,8 +62,7 @@ class FakeClient extends EventEmitter {
     setTimeout(() => this.respond(payload, topic), delay);
   }
 
-  /** @param {any} payload @param {string} topic */
-  respond(payload, topic) {
+  respond(payload: any, topic: string) {
     const action = payload.Action;
     if (action === "GETSTATUS") {
       if (topic === "Keyboard/Ctrl") this.emitKeyboardStatus();
@@ -95,11 +95,7 @@ class FakeClient extends EventEmitter {
   end() {}
 }
 
-/**
- * @param {import('../lib/types.js').UnknownRecord} [status]
- * @param {FakeClientOptions} [options]
- */
-function fixture(status = { OperatingMode: "1" }, options = {}) {
+function fixture(status: UnknownRecord = { OperatingMode: "1" }, options: FakeClientOptions = {}) {
   const client = new FakeClient(status, options);
   const controller = new GcuController({
     client,
@@ -113,8 +109,7 @@ function fixture(status = { OperatingMode: "1" }, options = {}) {
   return { client, controller };
 }
 
-/** @param {FakeClient} client */
-const actions = (client) => client.published.map((item) => item.payload.Action).filter(Boolean);
+const actions = (client: FakeClient) => client.published.map((item) => item.payload.Action).filter(Boolean);
 
 test("balanced to silent turbo sends main pair followed by one silent command", async () => {
   const { client, controller } = fixture();
@@ -264,8 +259,7 @@ test("a flash blinks the keyboard and restores the previous brightness", async (
   );
   await new Promise((resolve) => setTimeout(resolve, 15));
   assert.equal(controller.snapshot().keyboard.brightness, 0);
-  /** @type {string[]} */
-  const levels = [];
+  const levels: string[] = [];
   const originalPublish = client.publish.bind(client);
   client.publish = (topic, text, options, callback) => {
     const payload = JSON.parse(text);
@@ -287,8 +281,7 @@ test("a flash restores a previously lit keyboard instead of turning it off", asy
   );
   await new Promise((resolve) => setTimeout(resolve, 15));
   assert.equal(controller.snapshot().keyboard.brightness, 4);
-  /** @type {string[]} */
-  const levels = [];
+  const levels: string[] = [];
   const originalPublish = client.publish.bind(client);
   client.publish = (topic, text, options, callback) => {
     const payload = JSON.parse(text);
@@ -326,8 +319,7 @@ test("teardown during a flash restores full brightness before closing", async ()
     { keyboardStatus: { type: "SingleZone", solution: "EC", SingleZonePowerSupport: true, brightNess: "4", ACBrightness: "4" } },
   );
   await new Promise((resolve) => setTimeout(resolve, 15));
-  /** @type {string[]} */
-  const levels = [];
+  const levels: string[] = [];
   const originalPublish = client.publish.bind(client);
   client.publish = (topic, text, options, callback) => {
     const payload = JSON.parse(text);

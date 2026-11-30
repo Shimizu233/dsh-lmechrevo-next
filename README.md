@@ -21,6 +21,8 @@
 插件以本地 bundle 方式加载，不发布到 npm：
 
 ```sh
+npm ci
+npm run build
 dsh plugin add /绝对路径/dsh-lmechrevo-next
 ```
 
@@ -37,7 +39,7 @@ dsh plugin add /绝对路径/dsh-lmechrevo-next
 前提：那台机器同样是机械革命笔记本，且原厂控制中心能正常切换模式。
 
 1. **拷贝代码**：把本仓库整个目录拷到目标机（例如 `D:\plugins\dsh-lmechrevo-next`），不要带 `node_modules`。
-2. **装依赖**：在该目录执行 `npm install`（只需要一个运行时依赖 `mqtt`）。
+2. **安装并构建**：在该目录执行 `npm ci && npm run build`；运行时只需要 `mqtt`，构建工具仅用于生成 `dist/`。
 3. **确认原厂服务在跑**：任务管理器里能看到 `GCUBridge.exe`、`GCUService.exe`；否则先打开一次控制中心。
 4. **自检**（可选但推荐）：`npm test` 全绿、`npm run doctor` 通过。
 5. **接入 DSH**：按上面「安装」里的两种方式之一，把 `link:` 指向**目标机上的实际路径**（不要照抄本机的 `C:\Users\...`）。
@@ -58,9 +60,10 @@ dsh plugin add /绝对路径/dsh-lmechrevo-next
 ## 开发
 
 ```sh
-npm install
-npm run typecheck # TypeScript 严格检查（当前为 checkJs）
-npm test          # node --test
+npm ci
+npm run typecheck # TypeScript 严格检查
+npm run build     # 编译到 dist，并检查 Host 导入与 Client 脚本外壳
+npm test          # 构建后运行 dist/test 中的全部测试
 npm run doctor    # dsh-plugin doctor
 npm run verify    # 打包与安装检查（本插件另由测试覆盖 Header 挂载）
 ```

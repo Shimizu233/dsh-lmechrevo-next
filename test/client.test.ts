@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { createFetch, loadBundle, mountClient } from "dsh-plugin-toolkit/testkit";
 
 const SLOT = "conversation.session.header.utilities";
+const CLIENT_FILE = "dist/client.js";
 
 test("Chinese labels move the preset prefix with the reported mode", () => {
-  const face = loadBundle("client.js");
-  /** @param {string} key */
-  const t = (key) => key === "mode.preset" ? "预设" : key;
+  const face = loadBundle(CLIENT_FILE);
+  const t = (key: string) => key === "mode.preset" ? "预设" : key;
   const { MODES, modeButtonText } = face.__test;
   assert.deepEqual(MODES.map((item) => modeButtonText(t, item, item.id === "office")), ["预设W", "B", "J", "M"]);
   assert.deepEqual(MODES.map((item) => modeButtonText(t, item, item.id === "balanced")), ["W", "预设B", "J", "M"]);
@@ -19,7 +19,7 @@ test("client mounts four persistent buttons and highlights reported silent turbo
   const stub = createFetch({
     "/lmechrevo/status": { body: { ok: true, connected: true, busy: false, mode: "turbo_silent" } },
   });
-  const panel = await mountClient({ file: "client.js", slot: SLOT, fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: SLOT, fetch: stub });
   try {
     const buttons = panel.queryAll("button.lmr-button");
     assert.equal(buttons.length, 5);
@@ -48,7 +48,7 @@ test("clicking office posts only office and updates the active highlight", async
       return { body: { ok: true, code: "switched", connected: true, busy: false, mode: "office" } };
     },
   });
-  const panel = await mountClient({ file: "client.js", slot: SLOT, fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: SLOT, fetch: stub });
   try {
     await panel.click('[data-testid="lmechrevo-office"]');
     assert.equal(stub.calls("/lmechrevo/mode").length, 1);
@@ -65,7 +65,7 @@ test("busy state is visible and blocks duplicate POST requests", async () => {
     "/lmechrevo/status": { body: { ok: true, connected: true, busy: true, mode: "balanced" } },
     "/lmechrevo/mode": { body: { ok: true, connected: true, busy: false, mode: "office" } },
   });
-  const panel = await mountClient({ file: "client.js", slot: SLOT, fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: SLOT, fetch: stub });
   try {
     assert.equal(panel.must('[data-testid="lmechrevo-visible-state"]').textContent, "Switching");
     assert.equal(panel.queryAll("button.lmr-button").every((button) => button.disabled), true);
@@ -81,7 +81,7 @@ test("unconfirmed result is visible without claiming a new active mode", async (
     "/lmechrevo/status": { body: { ok: true, connected: true, busy: false, mode: "balanced" } },
     "/lmechrevo/mode": { body: { ok: false, code: "unconfirmed", connected: true, busy: false, mode: "balanced" } },
   });
-  const panel = await mountClient({ file: "client.js", slot: SLOT, fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: SLOT, fetch: stub });
   try {
     await panel.click('[data-testid="lmechrevo-office"]');
     assert.equal(panel.must('[data-testid="lmechrevo-visible-state"]').textContent, "Unconfirmed");
@@ -97,7 +97,7 @@ test("root header shows the same four buttons with no session", async () => {
   const stub = createFetch({
     "/lmechrevo/status": { body: { ok: true, connected: true, busy: false, mode: "balanced" } },
   });
-  const panel = await mountClient({ file: "client.js", slot: "conversation.header.leading", fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: "conversation.header.leading", fetch: stub });
   try {
     assert.equal(panel.queryAll("button.lmr-button").length, 5);
     assert.equal(panel.must('[data-testid="lmechrevo-global-anchor"]').getAttribute("data-position"), "before-existing-controls");
@@ -114,7 +114,7 @@ test("root header also covers a blank new-session draft", async () => {
     "/lmechrevo/status": { body: { ok: true, connected: true, busy: false, mode: "turbo_silent" } },
   });
   const panel = await mountClient({
-    file: "client.js",
+    file: CLIENT_FILE,
     slot: "conversation.header.leading",
     fetch: stub,
     props: { sessionId: "draft", useSessions: (selector) => selector({ byId: { draft: { blank: true, retainedBy: { mainView: 1 } } } }) },
@@ -131,7 +131,7 @@ test("root header does not duplicate buttons for an active session", async () =>
     "/lmechrevo/status": { body: { ok: true, connected: true, busy: false, mode: "balanced" } },
   });
   const panel = await mountClient({
-    file: "client.js",
+    file: CLIENT_FILE,
     slot: "conversation.header.leading",
     fetch: stub,
     props: { sessionId: "active", useSessions: (selector) => selector({ byId: { active: { blank: false, retainedBy: { mainView: 1 } } } }) },
@@ -155,7 +155,7 @@ test("L toggles only keyboard brightness and keeps the performance highlight", a
       return { body: { ok: true, code: "keyboard_switched", connected: true, busy: false, mode: "turbo_silent", keyboard: { supported: true, brightness, maximum: 4 } } };
     },
   });
-  const panel = await mountClient({ file: "client.js", slot: SLOT, fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: SLOT, fetch: stub });
   try {
     panel.expectAria('[data-testid="lmechrevo-lighting"]', { pressed: "false" });
     await panel.click('[data-testid="lmechrevo-lighting"]');
@@ -175,7 +175,7 @@ test("unknown mode is visible instead of looking silently inactive", async () =>
   const stub = createFetch({
     "/lmechrevo/status": { body: { ok: true, connected: true, busy: false, mode: "unknown", operatingMode: null } },
   });
-  const panel = await mountClient({ file: "client.js", slot: SLOT, fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: SLOT, fetch: stub });
   try {
     assert.equal(panel.must('[data-testid="lmechrevo-visible-state"]').textContent, "Mode unknown");
     assert.equal(panel.queryAll("button.lmr-button").every((button) => button.getAttribute("data-active") === "false"), true);
@@ -188,7 +188,7 @@ test("offline keeps all five controls visible and disabled", async () => {
   const stub = createFetch({
     "/lmechrevo/status": { body: { ok: true, connected: false, busy: false, mode: "turbo_silent", lastCode: "offline" } },
   });
-  const panel = await mountClient({ file: "client.js", slot: SLOT, fetch: stub });
+  const panel = await mountClient({ file: CLIENT_FILE, slot: SLOT, fetch: stub });
   try {
     const buttons = panel.queryAll("button.lmr-button");
     assert.equal(buttons.length, 5);

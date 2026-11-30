@@ -2,25 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { inject, registerRoutes, requestRejection } from "../index.js";
 
-/** @param {Record<string, string | undefined>} [headers] */
-function fakeRequest(headers = {}) {
+function fakeRequest(headers: Record<string, string | undefined> = {}) {
   return { headers, method: "GET" };
 }
 
 function fakeContext() {
-  /** @type {import('../types/host-contract.d.ts').WebRoute[]} */
-  const routes = [];
+  const routes: import('../types/host-contract.js').WebRoute[] = [];
   return {
     routes,
     webServer: {
-      /** @param {import('../types/host-contract.d.ts').WebRoute} route */
-      register(route) {
+      register(route: import('../types/host-contract.js').WebRoute) {
         routes.push(route);
         return () => {};
       },
     },
-    /** @param {() => void | (() => void)} callback */
-    effect(callback) {
+    effect(callback: () => void | (() => void)) {
       const disposer = callback();
       return typeof disposer === "function" ? disposer : () => {};
     },

@@ -11,8 +11,7 @@ test("keyboard snapshot exposes support and brightness", () => {
 });
 
 test("brightness payload is always Rainbow with the vendor palette", () => {
-  /** @type {import('../lib/types.js').KeyboardBrightnessLevel[]} */
-  const levels = [0, 4];
+  const levels: import('../lib/types.js').KeyboardBrightnessLevel[] = [0, 4];
   for (const level of levels) {
     const payload = keyboardBrightnessPayload(level);
     assert.equal(payload.function, "SetLightingLevel");

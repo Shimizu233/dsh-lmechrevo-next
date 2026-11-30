@@ -27,17 +27,22 @@
     "node": ">=20"
   },
   "exports": {
-    ".": "./index.js",
-    "./client": "./client.js",
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
-    "index.js",
-    "client.js",
-    "lib",
+    "dist/index.js",
+    "dist/index.js.map",
+    "dist/index.d.ts",
+    "dist/client.js",
+    "dist/client.js.map",
+    "dist/client.d.ts",
+    "dist/lib",
+    "dist/types",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
@@ -45,10 +50,11 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test",
+    "build": "node build.mjs",
+    "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "typecheck": "tsc --noEmit",
     "doctor": "dsh-plugin doctor .",
-    "verify": "dsh-plugin verify . --no-mount && node --test"
+    "verify": "npm run build && dsh-plugin verify . --no-mount && node --test \"dist/test/*.test.js\""
   },
   "dependencies": {
     "mqtt": "^5.14.1"

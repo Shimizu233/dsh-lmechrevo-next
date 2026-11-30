@@ -29,8 +29,7 @@ test("main payloads use numeric profile zero and never custom mode", () => {
     { topic: "Fan/Control", payload: { Action: "OPERATING_GAMING_MODE", ProfileIndex: 0 } },
     { topic: "LCHWOC/Control", payload: { IsNormalRun: 1 } },
   ]);
-  /** @type {import('../lib/types.js').ModeId[]} */
-  const targets = ["turbo_silent", "turbo_extreme"];
+  const targets: import('../lib/types.js').ModeId[] = ["turbo_silent", "turbo_extreme"];
   for (const target of targets) {
     assert.deepEqual(mainPayloads(target), [
       { topic: "Fan/Control", payload: { Action: "OPERATING_TURBO_MODE", ProfileIndex: 0 } },

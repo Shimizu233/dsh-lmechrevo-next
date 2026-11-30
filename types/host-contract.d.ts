@@ -29,7 +29,7 @@ export interface AttentionController {
   flashKeyboard(options: import('../lib/types.js').FlashOptions): Promise<unknown>;
 }
 
-export type RouteResult = import('../lib/types.js').UnknownRecord & {
+export type RouteResult = object & {
   ok?: boolean;
   code?: string;
 };
