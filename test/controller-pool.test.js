@@ -6,10 +6,10 @@ test("all mounts share one controller and only the last release stops it", () =>
   let created = 0;
   let started = 0;
   let stopped = 0;
-  const controller = {
+  const controller = /** @type {import('../lib/gcu-controller.js').GcuController} */ (/** @type {unknown} */ ({
     start() { started += 1; },
     stop() { stopped += 1; },
-  };
+  }));
   const key = Symbol("pool-test");
   const factory = () => {
     created += 1;

@@ -18,8 +18,9 @@ test("an approval request asks for a human", () => {
 test("finished turns alert, while user-cancelled and seed turns stay quiet", () => {
   for (const reason of ["completed", "error", "max-tokens", "blocked", "interrupted"]) {
     const attention = attentionOf({ type: "turn/end", data: { turn: 1, reason: { kind: reason } } });
-    assert.equal(attention?.kind, "turn-end", reason);
-    assert.equal(attention?.detail, reason);
+    assert.ok(attention, reason);
+    assert.equal(attention.kind, "turn-end", reason);
+    assert.equal(attention.detail, reason);
   }
   for (const reason of ["aborted", "forked"]) {
     assert.equal(attentionOf({ type: "turn/end", data: { turn: 1, reason: { kind: reason } } }), null, reason);
@@ -31,6 +32,7 @@ test("a failed turn keeps the error code as the detail", () => {
     type: "turn/end",
     data: { turn: 2, reason: { kind: "error", error: { code: "TOOL_ACTIVATION_FAILED", message: "boom" } } },
   });
+  assert.ok(attention);
   assert.equal(attention.detail, "TOOL_ACTIVATION_FAILED");
 });
 
