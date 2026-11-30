@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Four performance modes">
+  <rect x="4" y="20" width="5" height="10" rx="2" fill="#7b8a9a"/>
+  <rect x="12" y="15" width="5" height="15" rx="2" fill="#6598c7"/>
+  <rect x="20" y="10" width="5" height="20" rx="2" fill="#347fc4"/>
+  <rect x="28" y="5" width="4" height="25" rx="2" fill="#185a9d"/>
+  <path d="M4 33h28" fill="none" stroke="#7b8a9a" stroke-width="2" stroke-linecap="round"/>
+</svg>

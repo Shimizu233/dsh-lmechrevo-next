@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mechrevo performance modes",
+    "description": "Adds persistent Office, Balanced, Silent turbo, and Extreme turbo buttons to the session header. Switches through the vendor GCU MQTT API and highlights the reported mode; no custom profiles, overclocking, or direct EC/WMI writes.",
+    "detail": "docs/DETAIL.md"
+  }
+}

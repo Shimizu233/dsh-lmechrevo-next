@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "机械革命性能模式",
+    "description": "在会话右上角常驻办公、均衡、静音狂暴和高能狂暴四个按钮；通过原厂 GCU MQTT 切换并高亮回读档位。不开放自定义、超频或 EC/WMI 直写。",
+    "detail": "docs/DETAIL.md"
+  }
+}

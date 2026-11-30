@@ -1,0 +1,73 @@
+{
+  "name": "dsh-lmechrevo-next",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mechrevo performance-mode buttons, keyboard lighting toggle, and attention blink for the DSH Web UI.",
+  "license": "MIT",
+  "author": "Shimizu233",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shimizu233/dsh-lmechrevo-next.git"
+  },
+  "homepage": "https://github.com/Shimizu233/dsh-lmechrevo-next#readme",
+  "bugs": {
+    "url": "https://github.com/Shimizu233/dsh-lmechrevo-next/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "mechrevo",
+    "laptop",
+    "keyboard-backlight"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0",
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "doctor": "dsh-plugin doctor .",
+    "verify": "dsh-plugin verify . --no-mount && node --test"
+  },
+  "dependencies": {
+    "mqtt": "^5.14.1"
+  },
+  "devDependencies": {
+    "dsh-plugin-toolkit": "^0.20.44",
+    "jsdom": "^27.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

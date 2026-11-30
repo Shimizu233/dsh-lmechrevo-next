@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.DS_Store
+coverage/
+dist/
+.tmp/
+
+# Local-only: drafts, references, one-off scripts, notes that must never ship.
+.inner/
