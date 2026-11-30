@@ -46,6 +46,7 @@
   ],
   "scripts": {
     "test": "node --test",
+    "typecheck": "tsc --noEmit",
     "doctor": "dsh-plugin doctor .",
     "verify": "dsh-plugin verify . --no-mount && node --test"
   },
@@ -53,10 +54,12 @@
     "mqtt": "^5.14.1"
   },
   "devDependencies": {
+    "@types/node": "^24.19.4",
     "dsh-plugin-toolkit": "^0.20.44",
     "jsdom": "^27.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "typescript": "^5.9.3"
   },
   "dsh": {
     "bundle": {
