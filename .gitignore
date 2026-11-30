@@ -3,6 +3,7 @@ node_modules/
 .DS_Store
 coverage/
 dist/
+release/
 .tmp/
 
 # Local-only: drafts, references, one-off scripts, notes that must never ship.

@@ -16,7 +16,16 @@
 - DeepSeek Harness `>=0.2.0`，Node.js `>=20`
 - 机器已安装机械革命控制中心，且 **`GCUBridge` 与 `GCUService` 正在运行**（插件连本机 `127.0.0.1:13688` 的 GCU MQTT）
 
-## 安装（本机开发目录）
+## 安装（Windows x64 预构建包）
+
+1. 从 [Releases](https://github.com/Shimizu233/dsh-lmechrevo-next/releases) 下载 `win32-x64.zip`、同名 `.sha256` 与 `.json`。
+2. 解压到一个固定目录；目录根部应直接包含 `package.json`、`dist/` 和生产环境 `node_modules/`。
+3. 可用 `Get-FileHash .\dsh-lmechrevo-next-<版本>-win32-x64.zip -Algorithm SHA256` 对照 `.sha256` 校验。
+4. 执行 `dsh plugin add /绝对路径/dsh-lmechrevo-next`，或在插件面板中添加该解压目录。
+
+预构建包已经包含编译产物与运行时依赖，**不需要执行 npm install、npm ci 或构建命令**。其它系统请使用下面的源码构建方式。
+
+## 安装（源码 / 本机开发目录）
 
 插件以本地 bundle 方式加载，不发布到 npm：
 
@@ -66,6 +75,7 @@ npm run build     # 编译到 dist，并检查 Host 导入与 Client 脚本外�
 npm test          # 构建后运行 dist/test 中的全部测试
 npm run doctor    # dsh-plugin doctor
 npm run verify    # 打包与安装检查（本插件另由测试覆盖 Header 挂载）
+npm run package:release # 生成当前平台的 ZIP + SHA-256 + JSON，并解压复验
 ```
 
 仓库只包含插件源码、测试、清单与文档。逆向产物、参考仓库、一次性探测脚本一律放在 `.inner/`（已被 Git 忽略），不随仓库分发。

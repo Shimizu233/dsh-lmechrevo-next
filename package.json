@@ -51,6 +51,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
+    "package:release": "npm run build && node package-release.mjs",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "typecheck": "tsc --noEmit",
     "doctor": "dsh-plugin doctor .",
