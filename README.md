@@ -11,7 +11,7 @@
 - **接管提醒**：会话需要你时（提问待回答、授权请求、轮次结束含失败），键盘快闪 5 次（亮 280ms / 灭 240ms），结束后还原原来的亮度。子代理与你自己取消的轮次不闪。
 - 新建会话页、无会话主页同样常驻，按钮排在原生控件左侧，不重叠。
 
-## 环境要求
+## Requirements（环境要求）
 
 - DeepSeek Harness `>=0.2.0`，Node.js `>=20`
 - 机器已安装机械革命控制中心，且 **`GCUBridge` 与 `GCUService` 正在运行**（插件连本机 `127.0.0.1:13688` 的 GCU MQTT）
@@ -59,9 +59,10 @@ dsh plugin add /绝对路径/dsh-lmechrevo-next
 
 ```sh
 npm install
+npm run typecheck # TypeScript 严格检查（当前为 checkJs）
 npm test          # node --test
 npm run doctor    # dsh-plugin doctor
-npm run verify    # 打包 + 安装 + 挂载检查
+npm run verify    # 打包与安装检查（本插件另由测试覆盖 Header 挂载）
 ```
 
 仓库只包含插件源码、测试、清单与文档。逆向产物、参考仓库、一次性探测脚本一律放在 `.inner/`（已被 Git 忽略），不随仓库分发。

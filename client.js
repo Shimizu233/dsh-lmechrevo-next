@@ -1,9 +1,14 @@
 window.__ModuleLoader__.load({
   id: "dsh-lmechrevo-next",
   factory(require) {
-    const module = { exports: {} };
+    /** @typedef {import('./types/client-globals.d.ts').ClientSnapshot} ClientSnapshot */
+    /** @typedef {import('./types/client-globals.d.ts').ClientResponse} ClientResponse */
+    /** @typedef {import('./types/client-globals.d.ts').ClientNotice} ClientNotice */
+    /** @typedef {import('./types/client-globals.d.ts').Translator} Translator */
+
+    const module = { exports: /** @type {import('./types/client-globals.d.ts').ClientExports} */ ({}) };
     const exports = module.exports;
-    const React = require("react");
+    const React = /** @type {typeof import('react')} */ (require("react"));
     const h = React.createElement;
     const { useCallback, useEffect, useRef, useState } = React;
     const NS = "lmechrevo";
@@ -16,6 +21,7 @@ window.__ModuleLoader__.load({
       { id: "turbo_extreme", label: "mode.turboExtreme", short: "M" },
     ];
 
+    /** @type {Record<string, string>} */
     const zh = {
       "group.label": "性能模式",
       "mode.preset": "预设",
@@ -47,6 +53,7 @@ window.__ModuleLoader__.load({
       "result.transport": "无法连接插件宿主，请稍后重试",
       "result.error": "切换失败",
     };
+    /** @type {Record<string, string>} */
     const en = {
       "group.label": "Performance mode",
       "mode.preset": "Preset",
@@ -79,41 +86,63 @@ window.__ModuleLoader__.load({
       "result.error": "Switch failed",
     };
 
+    /** @type {{ t: Translator }} */
     const runtime = { t: (key) => zh[key] ?? key };
 
+    /**
+     * @param {string} path
+     * @param {import('./types/client-globals.d.ts').ClientRequestOptions} [options]
+     * @returns {Promise<ClientResponse>}
+     */
     async function request(path, options = {}) {
       const { timeoutMs = 5000, ...init } = options;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const response = await fetch(path, { cache: "no-store", ...init, signal: controller.signal });
-        const data = await response.json().catch(() => ({ ok: false, code: "invalid_response" }));
+        const data = /** @type {ClientResponse} */ (await response.json().catch(() => ({ ok: false, code: "invalid_response" })));
         if (!response.ok && data?.ok !== false) {
           return { ok: false, code: "http_error", lastError: `HTTP ${response.status}` };
         }
         return data;
-      } catch (error) {
-        const aborted = error?.name === "AbortError";
+      } catch (/** @type {unknown} */ error) {
+        const aborted = typeof error === "object" && error !== null && "name" in error && error.name === "AbortError";
         return {
           ok: false,
           code: aborted ? "timeout" : "transport",
-          lastError: String(error?.message ?? error),
+          lastError: errorText(error),
         };
       } finally {
         clearTimeout(timer);
       }
     }
 
+    /** @param {unknown} error */
+    function errorText(error) {
+      if (typeof error === "object" && error !== null && "message" in error) {
+        return String(error.message ?? error);
+      }
+      return String(error);
+    }
+
+    /**
+     * @param {ClientSnapshot} old
+     * @param {ClientResponse} data
+     */
     function mergeSnapshot(old, data) {
-      const transportFailure = ["transport", "timeout", "http_error", "invalid_response"].includes(data?.code);
+      const transportFailure = ["transport", "timeout", "http_error", "invalid_response"].includes(String(data.code ?? ""));
       return {
         ...old,
         ...data,
-        connected: transportFailure ? false : (data?.connected ?? old.connected),
-        lastCode: transportFailure ? data.code : (data?.lastCode ?? old.lastCode),
+        connected: transportFailure ? false : (data.connected ?? old.connected),
+        lastCode: transportFailure ? String(data.code) : (data.lastCode ?? old.lastCode),
       };
     }
 
+    /**
+     * @param {Translator} t
+     * @param {ClientResponse | undefined} result
+     */
     function resultText(t, result) {
       if (result?.code === "switched" || result?.code === "keyboard_switched") return t("result.switched");
       if (result?.code === "unchanged") return t("result.unchanged");
@@ -126,11 +155,20 @@ window.__ModuleLoader__.load({
       return result?.lastError || t("result.error");
     }
 
+    /**
+     * @param {Translator} t
+     * @param {{ short: string }} item
+     * @param {boolean} active
+     */
     function modeButtonText(t, item, active) {
       if (!active) return item.short;
       return t("mode.preset") === "预设" ? `预设${item.short}` : `${t("mode.preset")} ${item.short}`;
     }
 
+    /**
+     * @param {Translator} t
+     * @param {ClientSnapshot | undefined} snapshot
+     */
     function currentText(t, snapshot) {
       const hit = MODES.find((item) => item.id === snapshot?.mode);
       if (hit) return `${t("state.current")}: ${t(hit.label)}`;
@@ -140,9 +178,9 @@ window.__ModuleLoader__.load({
 
     function ModeButtons() {
       const t = runtime.t;
-      const [snapshot, setSnapshot] = useState({ connected: false, busy: false, mode: "unknown", lastCode: "starting" });
-      const [pending, setPending] = useState(null);
-      const [notice, setNotice] = useState(null);
+      const [snapshot, setSnapshot] = useState(/** @type {ClientSnapshot} */ ({ connected: false, busy: false, mode: "unknown", lastCode: "starting" }));
+      const [pending, setPending] = useState(/** @type {string | null} */ (null));
+      const [notice, setNotice] = useState(/** @type {ClientNotice | null} */ (null));
       const inflight = useRef(false);
       const stopped = useRef(false);
 
@@ -152,9 +190,9 @@ window.__ModuleLoader__.load({
         try {
           const data = await request("/lmechrevo/status", { timeoutMs: 4000 });
           if (!stopped.current && data) setSnapshot((old) => mergeSnapshot(old, data));
-        } catch (error) {
+        } catch (/** @type {unknown} */ error) {
           if (!stopped.current) {
-            setSnapshot((old) => ({ ...old, connected: false, lastError: String(error?.message ?? error) }));
+            setSnapshot((old) => ({ ...old, connected: false, lastError: errorText(error) }));
           }
         } finally {
           inflight.current = false;
@@ -181,6 +219,7 @@ window.__ModuleLoader__.load({
         if (!snapshot.connected) setNotice(null);
       }, [snapshot.connected]);
 
+      /** @param {string} mode */
       async function selectMode(mode) {
         if (pending || snapshot.busy || !snapshot.connected) return;
         setPending(mode);
@@ -194,8 +233,8 @@ window.__ModuleLoader__.load({
           });
           setSnapshot((old) => mergeSnapshot(old, result));
           setNotice({ ok: result.ok === true, code: result.code, text: resultText(t, result) });
-        } catch (error) {
-          setNotice({ ok: false, code: "transport", text: String(error?.message ?? error) });
+        } catch (/** @type {unknown} */ error) {
+          setNotice({ ok: false, code: "transport", text: errorText(error) });
         } finally {
           setPending(null);
           refresh();
@@ -204,7 +243,7 @@ window.__ModuleLoader__.load({
 
       async function selectLighting() {
         const supported = snapshot.keyboard?.supported === true;
-        const enabled = snapshot.keyboard?.brightness > 0;
+        const enabled = (snapshot.keyboard?.brightness ?? 0) > 0;
         if (pending || snapshot.busy || !snapshot.connected || !supported) return;
         setPending("lighting");
         setNotice(null);
@@ -217,8 +256,8 @@ window.__ModuleLoader__.load({
           });
           setSnapshot((old) => mergeSnapshot(old, result));
           setNotice({ ok: result.ok === true, code: result.code, text: resultText(t, result) });
-        } catch (error) {
-          setNotice({ ok: false, code: "transport", text: String(error?.message ?? error) });
+        } catch (/** @type {unknown} */ error) {
+          setNotice({ ok: false, code: "transport", text: errorText(error) });
         } finally {
           setPending(null);
           refresh();
@@ -227,7 +266,7 @@ window.__ModuleLoader__.load({
 
       const busy = pending !== null || snapshot.busy === true;
       const activeMode = snapshot.connected ? snapshot.mode : "unknown";
-      const lightingOn = snapshot.connected && snapshot.keyboard?.supported === true && snapshot.keyboard?.brightness > 0;
+      const lightingOn = snapshot.connected && snapshot.keyboard?.supported === true && (snapshot.keyboard?.brightness ?? 0) > 0;
       const lightingTitle = snapshot.keyboard?.supported !== true
         ? t("lighting.unsupported")
         : lightingOn ? t("lighting.on") : t("lighting.off");
@@ -309,6 +348,7 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** @param {import('./types/client-globals.d.ts').GlobalHeaderProps} props */
     function GlobalModeButtons(props) {
       const active = props.useSessions?.((state) =>
         Object.values(state?.byId ?? {}).find((session) => (session?.retainedBy?.mainView ?? 0) > 0),
@@ -321,6 +361,7 @@ window.__ModuleLoader__.load({
       }, h(ModeButtons));
     }
 
+    /** @param {import('./types/client-globals.d.ts').ClientContext} ctx */
     exports.apply = function apply(ctx) {
       ctx.effect(() => ctx.locale.register(NS, { zh, en }), "lmechrevo: locale");
       runtime.t = ctx.locale.bind(NS);

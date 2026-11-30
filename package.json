@@ -55,6 +55,8 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "dsh-plugin-toolkit": "^0.20.44",
     "jsdom": "^27.0.0",
     "react": "^19.2.0",
