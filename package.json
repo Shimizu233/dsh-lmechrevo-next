@@ -23,7 +23,7 @@
     "keyboard-backlight"
   ],
   "engines": {
-    "dsh": ">=0.2.0",
+    "dsh": "^0.2.0 || ^0.2.3-alpha.3 || ^0.3.0-rc.1",
     "node": ">=20"
   },
   "exports": {
