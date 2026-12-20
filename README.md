@@ -26,7 +26,7 @@ DSH `0.3.0` 内核自身要求 Node.js `^24.22.3 || >=26.13.1`；升级该内核
 | `0.2.3-alpha.3` / `0.2.3-alpha.4` | 已在本机验证 |
 | `0.3.0-rc.1` | 已在隔离实例验证 Host 与 Client 装载 |
 | `0.3.x` 稳定版 | 支持，沿用已核对的 `0.3.0` API |
-| 其它预发布版本（含 `0.3.0-alpha.1`） | 未声明支持，需先重新核对 |
+| 其它预发布版本（含 `0.3.0-alpha.1`） | 暂未声明支持 |
 
 `0.3.0-rc.1` 的验证使用独立 DSH_HOME 与 Node.js `24.22.3`，并以 GCU 测试替身检查 Host 和 Client，不操作真实档位或键盘灯。
 
@@ -41,8 +41,6 @@ DSH `0.3.0` 内核自身要求 Node.js `^24.22.3 || >=26.13.1`；升级该内核
    dsh-lmechrevo-next-0.2.1-win32-x64.zip.sha256
    dsh-lmechrevo-next-0.2.1-win32-x64.json
    ```
-
-   发布新版时，同步更新以上文件名中的版本号。
 
 2. 解压到一个固定目录；目录根部应直接包含 `package.json`、`dist/` 和生产环境 `node_modules/`。
 3. 可用 `Get-FileHash .\dsh-lmechrevo-next-0.2.1-win32-x64.zip -Algorithm SHA256` 对照 `.sha256` 校验。
@@ -98,7 +96,7 @@ npm run verify    # 打包与安装检查（本插件另由测试覆盖 Header �
 npm run package:release # 生成当前平台的 ZIP + SHA-256 + JSON，并解压复验
 ```
 
-仓库只包含插件源码、测试、清单与文档。逆向产物、参考仓库、一次性探测脚本一律放在 `.inner/`（已被 Git 忽略），不随仓库分发。
+仓库仅包含插件源码、测试、清单与文档。
 
 ## 许可
 
