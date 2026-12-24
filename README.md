@@ -13,24 +13,22 @@
 
 ## Requirements（环境要求）
 
-- DeepSeek Harness `^0.2.0 || ^0.2.3-alpha.3 || ^0.3.0-rc.1`，Node.js `>=20`
+- DeepSeek Harness `^0.2.0 || ^0.2.3-alpha.3 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`，Node.js `>=20`
 - 机器已安装机械革命控制中心，且 **`GCUBridge` 与 `GCUService` 正在运行**（插件连本机 `127.0.0.1:13688` 的 GCU MQTT）
 
-DSH `0.3.0` 内核自身要求 Node.js `^24.22.3 || >=26.13.1`；升级该内核前需先满足它的 Node.js 要求。
+DSH `0.3.0` 与 `0.4.0` 内核自身要求 Node.js `^24.22.3 || >=26.13.1`；升级内核前需先满足它的 Node.js 要求。
 
 ## DSH 版本兼容
 
 | DSH 版本 | 状态 |
 | --- | --- |
-| `0.2.x` 稳定版 | 支持，保留原有稳定版范围 |
-| `0.2.3-alpha.3` / `0.2.3-alpha.4` | 已在本机验证 |
-| `0.3.0-rc.1` | 已在隔离实例验证 Host 与 Client 装载 |
-| `0.3.x` 稳定版 | 支持，沿用已核对的 `0.3.0` API |
-| 其它预发布版本（含 `0.3.0-alpha.1`） | 暂未声明支持 |
+| `0.2.x` 稳定版 | 支持 |
+| `0.2.3-alpha.3` 至 `0.2.x`（含 `0.2.3` 预发布与稳定版） | 支持 |
+| `0.3.0-rc.1` 至 `0.3.x`（含 `0.3.0` 后续 rc 与 `0.3.x` 稳定版） | 支持 |
+| `0.4.0-alpha.1` 至 `0.4.x`（含 `0.4.0` 后续预发布与 `0.4.x` 稳定版） | 支持 |
+| 未列出的其它预发布版本（如 `0.3.0-alpha.1`） | 不支持 |
 
-`0.3.0-rc.1` 的验证使用独立 DSH_HOME 与 Node.js `24.22.3`，并以 GCU 测试替身检查 Host 和 Client，不操作真实档位或键盘灯。
-
-`package.json` 的 `engines.dsh` 是实际加载范围的依据；不会为未评审的预发布版本申请兼容豁免。
+实际加载范围以 `package.json` 的 `engines.dsh` 声明为准。
 
 ## 安装（Windows x64 预构建包）
 
@@ -92,8 +90,8 @@ npm run typecheck # TypeScript 严格检查
 npm run build     # 编译到 dist，并检查 Host 导入与 Client 脚本外壳
 npm test          # 构建后运行 dist/test 中的全部测试
 npm run doctor    # dsh-plugin doctor
-npm run verify    # 打包与安装检查（本插件另由测试覆盖 Header 挂载）
-npm run package:release # 生成当前平台的 ZIP + SHA-256 + JSON，并解压复验
+npm run verify    # 打包并检查安装与导入
+npm run package:release # 生成当前平台的 ZIP + SHA-256 + JSON
 ```
 
 仓库仅包含插件源码、测试、清单与文档。
