@@ -35,13 +35,13 @@ DSH `0.3.0` 与 `0.4.0` 内核自身要求 Node.js `^24.22.3 || >=26.13.1`；升
 1. 从 [Releases](https://github.com/Shimizu233/dsh-lmechrevo-next/releases) 下载以下文件：
 
    ```text
-   dsh-lmechrevo-next-0.2.1-win32-x64.zip
-   dsh-lmechrevo-next-0.2.1-win32-x64.zip.sha256
-   dsh-lmechrevo-next-0.2.1-win32-x64.json
+   dsh-lmechrevo-next-0.2.2-win32-x64.zip
+   dsh-lmechrevo-next-0.2.2-win32-x64.zip.sha256
+   dsh-lmechrevo-next-0.2.2-win32-x64.json
    ```
 
 2. 解压到一个固定目录；目录根部应直接包含 `package.json`、`dist/` 和生产环境 `node_modules/`。
-3. 可用 `Get-FileHash .\dsh-lmechrevo-next-0.2.1-win32-x64.zip -Algorithm SHA256` 对照 `.sha256` 校验。
+3. 可用 `Get-FileHash .\dsh-lmechrevo-next-0.2.2-win32-x64.zip -Algorithm SHA256` 对照 `.sha256` 校验。
 4. 执行 `dsh plugin add /绝对路径/dsh-lmechrevo-next`，或在插件面板中添加该解压目录。
 
 预构建包已经包含编译产物与运行时依赖，**不需要执行 npm install、npm ci 或构建命令**。其它系统请使用下面的源码构建方式。
