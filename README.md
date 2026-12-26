@@ -98,4 +98,4 @@ npm run package:release # 生成当前平台的 ZIP + SHA-256 + JSON
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（`LicenseRef-MITNC-1.0`，source-available 许可证，非 OSI 定义的开源许可证）。
